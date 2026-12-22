@@ -34,13 +34,13 @@ construct an optimized prompt using the 5-Component Formula from `references/pro
 | `/banana chat` | Multi-turn visual session (character/style consistent) |
 | `/banana inspire [category]` | Browse prompt database for ideas |
 | `/banana batch <idea> [N]` | Generate N variations (default: 3) |
-| `/banana setup` | Install MCP server and configure API key |
+| `/banana setup` | Check the setup and explain how to add the API key |
 | `/banana preset [list\|create\|show\|delete]` | Manage brand/style presets |
 | `/banana cost [summary\|today\|estimate]` | View cost tracking and estimates |
 
 ## Core Principle: Claude as Creative Director
 
-**NEVER** pass the user's raw text as-is to `gemini_generate_image`.
+**NEVER** pass the user's raw text as-is to the model.
 
 Follow this pipeline for every generation -- no exceptions:
 
@@ -49,7 +49,7 @@ Follow this pipeline for every generation -- no exceptions:
 3. Select domain mode (Step 2) -- check for presets (Step 1.5)
 4. Construct prompt using 5-component formula from prompt-engineering.md
 5. Select model and `imageSize` based on domain routing table in gemini-models.md
-6. Call the MCP generate tool (or fallback to direct API scripts)
+6. Run `scripts/generate.py` or `scripts/edit.py` (see Step 5)
 7. Check response:
    - If `finishReason: IMAGE_SAFETY` → apply safety rephrase, retry (max 3 attempts with user approval)
    - If empty response (no image parts) → verify responseModalities includes "IMAGE", retry once
@@ -71,12 +71,15 @@ questions about use case, style preference, and brand context before generating.
 
 ### Step 1.5: Check for Presets
 
-If the user mentions a brand name or style preset, check `~/.banana/presets/`:
+If the user mentions a brand name or style preset, check the saved presets
+(this skill's `presets/` folder, then `~/.banana/presets/`):
 ```bash
 python3 ${CLAUDE_SKILL_DIR}/scripts/presets.py list
 ```
 If a matching preset exists, load it with `presets.py show NAME` and use its values
 as defaults for the Reasoning Brief. User instructions override preset values.
+For PRF Studio work, use the `prf-studio` preset. If a preset leaves `typography`
+empty, ask before putting any text in the image.
 
 ### Step 2: Select Domain Mode
 
@@ -147,7 +150,7 @@ For more templates see `references/prompt-engineering.md` → Proven Prompt Temp
 
 ### Step 4: Select Aspect Ratio
 
-Match ratio to use case -- call `set_aspect_ratio` BEFORE generating:
+Match ratio to use case -- pass it as `--aspect-ratio`:
 
 | Use Case | Ratio | Why |
 |----------|-------|-----|
@@ -174,11 +177,17 @@ Choose output resolution based on intended use:
 | `2K` | **Default** -- quality assets, most use cases |
 | `4K` | Print production, hero images, final deliverables |
 
-Note: Resolution control (`imageSize`) depends on MCP package version support.
+### Step 5: Generate
 
-### Step 5: Call the MCP
+Use the scripts, which call Google directly and read the key from `GOOGLE_AI_API_KEY`:
 
-Use the appropriate MCP tool:
+```bash
+python3 ${CLAUDE_SKILL_DIR}/scripts/generate.py --prompt "..." --aspect-ratio "4:5" --resolution 2K
+python3 ${CLAUDE_SKILL_DIR}/scripts/edit.py --image PATH --prompt "..."
+```
+
+Do not use the `@ycse/nanobanana-mcp` server: as of v1.1.1 it only accepts two models,
+and Google has shut both down. The tools below apply only if a later version fixes that:
 
 | MCP Tool | When |
 |----------|------|
@@ -276,11 +285,11 @@ For `/banana batch <idea> [N]`, generate N variations:
    - Variation 1: Different lighting (golden hour → blue hour)
    - Variation 2: Different composition (close-up → wide shot)
    - Variation 3: Different style (photorealistic → illustration)
-3. Call `gemini_generate_image` N times with distinct prompts
+3. Run `generate.py` N times with distinct prompts
 4. Present all results with brief descriptions of what varies
 
 For CSV-driven batch: `python3 ${CLAUDE_SKILL_DIR}/scripts/batch.py --csv path/to/file.csv`
-The script outputs a generation plan with cost estimates. Execute each row via MCP.
+The script outputs a generation plan with cost estimates. Run `generate.py` for each row.
 
 ## Model Routing
 
@@ -288,25 +297,24 @@ Select model based on task requirements:
 
 | Scenario | Model | Resolution | Brief Level | When |
 |----------|-------|-----------|-------------|------|
-| Quick draft | `gemini-2.5-flash-image` | 512/1K | 3-component (Subject+Context+Style) | Rapid iteration, budget-conscious |
-| Standard | `gemini-3.1-flash-image-preview` | 2K | Full 5-component | Default -- most use cases |
-| Quality | `gemini-3.1-flash-image-preview` | 2K/4K | 5-component + prestigious anchors | Final assets, hero images |
-| Text-heavy | `gemini-3.1-flash-image-preview` | 2K | 5-component, thinking: high | Logos, infographics, text rendering |
+| Quick draft | `gemini-2.5-flash-image` | 1K | 3-component (Subject+Context+Style) | Rapid iteration, budget-conscious |
+| Standard | `gemini-3.1-flash-image` | 2K | Full 5-component | Default -- most use cases |
+| Quality | `gemini-3.1-flash-image` | 2K/4K | 5-component + prestigious anchors | Final assets, hero images |
+| Text-heavy | `gemini-3.1-flash-image` | 2K | 5-component, thinking: high | Logos, infographics, text rendering |
 | Batch/bulk | Any model via Batch API | 1K | 5-component | Non-urgent bulk -- 50% cost discount |
 
-Default: `gemini-3.1-flash-image-preview`. Switch with `set_model` when routing to 2.5 Flash.
+Default: `gemini-3.1-flash-image`. Pass `--model` to use another. Google shuts down 2.5 Flash on March 15, 2027.
 
 ## Error Handling
 
 | Error | Resolution |
 |-------|-----------|
-| MCP not configured | Run `/banana setup` |
+| No API key | Explain the README step for adding `GOOGLE_AI_API_KEY`. Never ask for the key in chat. |
 | API key invalid | New key at https://aistudio.google.com/apikey |
-| Rate limited (429) | Wait 60s, retry with exponential backoff. Free tier: ~5-15 RPM / ~20-500 RPD |
+| Rate limited (429) | Wait 60s, retry with exponential backoff |
 | `IMAGE_SAFETY` | Output blocked -- analyze prompt for triggers, suggest 2-3 rephrased alternatives. See `references/prompt-engineering.md` Safety Rephrase section. Do NOT auto-retry without user approval. |
 | `PROHIBITED_CONTENT` | Topic is blocked (violence, NSFW, real public figures). Non-retryable -- explain why and suggest alternative concepts. |
 | Safety filter false positive | Filters are overly cautious. Rephrase using abstraction, artistic framing, or metaphor. Common: "dog" blocked → try "a friendly golden retriever in a sunny park". See `references/prompt-engineering.md` Safety Rephrase Strategies. |
-| MCP unavailable | Fall back to direct API: `python3 ${CLAUDE_SKILL_DIR}/scripts/generate.py --prompt "..." --aspect-ratio "16:9"` or `python3 ${CLAUDE_SKILL_DIR}/scripts/edit.py --image PATH --prompt "..."`. These call the Gemini REST API directly with no MCP dependency. |
 | Vague request | Ask clarifying questions before generating |
 | Poor result quality | Review Reasoning Brief -- likely too abstract. Load `references/prompt-engineering.md` Proven Templates and rebuild with specifics. |
 
@@ -333,14 +341,14 @@ Load on-demand -- do NOT load all at startup:
 - `references/gemini-models.md` -- Model specs, rate limits, capabilities
 - `references/mcp-tools.md` -- MCP tool parameters and response formats
 - `references/post-processing.md` -- FFmpeg/ImageMagick pipeline recipes, green screen transparency
-- `references/cost-tracking.md` -- Pricing table, usage guide, free tier limits
+- `references/cost-tracking.md` -- Pricing table, usage guide
 - `references/presets.md` -- Brand preset schema, examples, merge behavior
 
 ## Setup
 
-Run `python3 scripts/setup_mcp.py` to configure the MCP server. Requires:
-- Node.js 18+ (npx)
-- Google AI API key (free at https://aistudio.google.com/apikey)
+Requires a Google AI API key with billing enabled (https://aistudio.google.com/apikey),
+stored as the environment variable `GOOGLE_AI_API_KEY`. Google has no free tier for
+these image models. Never commit the key or ask for it in chat.
 
 Verify: `python3 scripts/validate_setup.py`
 

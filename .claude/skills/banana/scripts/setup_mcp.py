@@ -21,7 +21,7 @@ from pathlib import Path
 SETTINGS_PATH = Path.home() / ".claude" / "settings.json"
 MCP_NAME = "nanobanana-mcp"
 MCP_PACKAGE = "@ycse/nanobanana-mcp"
-DEFAULT_MODEL = "gemini-3.1-flash-image-preview"
+DEFAULT_MODEL = "gemini-3.1-flash-image"
 
 
 def load_settings() -> dict:
@@ -72,6 +72,9 @@ def remove_mcp() -> None:
 
 def setup_mcp(api_key: str) -> None:
     """Configure MCP server in Claude Code settings."""
+    print("WARNING: as of v1.1.1 this MCP package only offers models that Google has")
+    print("shut down, so it cannot make images. Set GOOGLE_AI_API_KEY and use")
+    print("generate.py / edit.py instead. See the README.\n")
     if not api_key or not api_key.strip():
         print("Error: API key cannot be empty.")
         sys.exit(1)
@@ -111,7 +114,7 @@ def main() -> None:
         print("  --remove         Remove MCP configuration")
         print("  --help, -h       Show this help message")
         print()
-        print("Get a free API key at: https://aistudio.google.com/apikey")
+        print("Get an API key at: https://aistudio.google.com/apikey")
         sys.exit(0)
 
     if "--check" in args:
@@ -136,7 +139,7 @@ def main() -> None:
     if not api_key:
         print("Banana Claude -- MCP Setup")
         print("=" * 40)
-        print(f"\nGet your free API key at: https://aistudio.google.com/apikey")
+        print(f"\nGet your API key at: https://aistudio.google.com/apikey")
         print()
         try:
             api_key = input("Enter your Google AI API key: ")

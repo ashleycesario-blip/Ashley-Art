@@ -2,6 +2,10 @@
 
 > Package: `@ycse/nanobanana-mcp`
 > GitHub: https://github.com/YCSE/nanobanana-mcp
+>
+> **Do not use (checked 2026-12-22):** v1.1.1 only accepts `gemini-3.1-flash-image-preview` and
+> `gemini-3-pro-image-preview`, both shut down by Google on June 25, 2026. Use `scripts/generate.py`
+> and `scripts/edit.py`.
 
 ## Tools
 
@@ -70,9 +74,7 @@ Switch the active Gemini model.
 | `model` | string | Yes | Model identifier |
 
 **Available models:**
-- `gemini-3.1-flash-image-preview` (default, recommended -- Nano Banana 2)
-- `gemini-2.5-flash-image` (stable fallback -- Nano Banana original)
-<!-- REMOVED 2026-03-19: gemini-3-pro-image-preview shut down by Google March 9, 2026. Do not use. -->
+- None that still work (see the note at the top)
 
 ### get_image_history
 Retrieve list of images generated in the current session.
@@ -138,7 +140,7 @@ Passing them will not cause errors -- they will be silently ignored.
 
 | Error type | Cause | Correct response |
 |---|---|---|
-| HTTP 429 | Rate limit | Exponential backoff. Free tier: ~5-15 RPM. |
+| HTTP 429 | Rate limit | Exponential backoff. |
 | HTTP 400 FAILED_PRECONDITION | Billing not enabled | User must enable billing in Google AI Studio |
 | `finishReason: "IMAGE_SAFETY"` | Content policy block | Apply safety rephrase from prompt-engineering.md, retry once |
 | Empty `parts` in response | Wrong `response_modalities` | Must include "IMAGE" in responseModalities |

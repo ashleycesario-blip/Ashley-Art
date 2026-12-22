@@ -1,22 +1,22 @@
 # Gemini Image Generation Models
 
-> Last updated: 2026-03-19
-> Aligned with Google's March 2026 API state
+> Last updated: 2026-12-22, from Google's [deprecations](https://ai.google.dev/gemini-api/docs/deprecations)
+> and [pricing](https://ai.google.dev/gemini-api/docs/pricing) pages
 
 ## Available Models
 
-### gemini-3.1-flash-image-preview -- Nano Banana 2 (DEFAULT)
+### gemini-3.1-flash-image -- Nano Banana 2 (DEFAULT)
 | Property | Value |
 |----------|-------|
-| **Model ID** | `gemini-3.1-flash-image-preview` |
+| **Model ID** | `gemini-3.1-flash-image` |
 | **Tier** | Nano Banana 2 (Flash) |
-| **Status** | Preview -- **Active, recommended default** |
+| **Status** | Stable -- **Active, default here**. Google also offers a newer `gemini-nano-banana-2.1`, untested with these scripts. The old `-preview` ID was shut down June 25, 2026 |
 | **Speed** | Fast -- optimized for high-volume use |
 | **Aspect Ratios** | All 14 ratios including extreme: 1:4, 4:1, 1:8, 8:1 (see table below) |
 | **Max Resolution** | Up to 4096×4096 (4K tier) |
 | **Input Tokens** | 131,072 |
 | **Features** | Google Search grounding (web + image), thinking levels, image-only output, extreme aspect ratios |
-| **Rate Limits (Free)** | ~5-15 RPM / ~20-500 RPD (per project, resets midnight Pacific. Cut ~92% Dec 2025) |
+| **Free tier** | None -- billing must be enabled |
 | **Output Tokens** | ~1,290 output tokens per image |
 | **Best For** | All standard production generation and editing -- most use cases |
 
@@ -25,13 +25,13 @@
 |----------|-------|
 | **Model ID** | `gemini-2.5-flash-image` |
 | **Tier** | Nano Banana (Flash, original generation) |
-| **Status** | GA -- **Active** |
+| **Status** | GA -- shuts down March 15, 2027 |
 | **Speed** | Fast |
 | **Aspect Ratios** | 1:1, 16:9, 9:16, 4:3, 3:4, 2:3, 3:2, 4:5, 5:4, 21:9 (10 ratios) |
 | **Max Resolution** | Up to 1024×1024 (1K tier) |
 | **Input Tokens** | 32,768 |
-| **Rate Limits (Free)** | ~5-15 RPM / ~20-500 RPD |
-| **Best For** | Free-tier users, budget-conscious high-volume workflows, 1K-resolution use cases |
+| **Free tier** | None -- billing must be enabled |
+| **Best For** | Budget-conscious high-volume workflows, 1K-resolution use cases |
 | **Cost** | ~$0.039/image at 1K |
 
 ## ⛔ DEPRECATED -- Nano Banana Pro (gemini-3-pro-image-preview)
@@ -40,11 +40,11 @@
 
 **Shut down by Google on March 9, 2026.** API calls to this model ID will fail
 with a hard error. Do not use. The replacement is Nano Banana 2
-(`gemini-3.1-flash-image-preview`).
+(`gemini-3.1-flash-image`).
 
 **Was:** Nano Banana Pro tier -- professional asset production, 4K output, 14 reference images, 94% text accuracy.
 
-**Migration:** Replace all references to `gemini-3-pro-image-preview` with `gemini-3.1-flash-image-preview`.
+**Migration:** Replace all references to `gemini-3-pro-image-preview` with `gemini-3.1-flash-image`.
 
 ## Deprecated Models (DO NOT USE)
 
@@ -60,7 +60,7 @@ with a hard error. Do not use. The replacement is Nano Banana 2
 | UI, Infographic | Nano Banana 2 | Search grounding for factual diagrams |
 | Logo | Nano Banana 2 | Text rendering improvements in 3.1 |
 | Editorial | Nano Banana 2 | Default |
-| Free tier / budget | Nano Banana (original) | $0.039/image, still excellent |
+| Budget | Nano Banana (original) | $0.039/image, still excellent |
 
 ## Resolution Defaults by Domain
 
@@ -176,7 +176,6 @@ Useful for character consistency, style transfer, and brand-aligned generation.
 
 | Tier | RPM | RPD | Notes |
 |------|-----|-----|-------|
-| Free | ~5-15 | ~20-500 | Per project, resets midnight Pacific. Cut ~92% Dec 2025. |
 | Tier 1 (billing enabled) | 150-300 | 1,500-10,000 | Production workloads |
 | Tier 2 ($250+ spend) | 1,000+ | Unlimited | High-volume |
 | Enterprise | Custom | Custom | Contact Google |
@@ -185,13 +184,13 @@ Useful for character consistency, style transfer, and brand-aligned generation.
 
 | Model | Resolution | Cost per Image | Notes |
 |-------|-----------|---------------|-------|
-| NB2 (3.1 Flash) | 1K | ~$0.067 | Standard |
-| NB2 (3.1 Flash) | 2K | ~$0.134 | 2x standard |
-| NB2 (3.1 Flash) | 4K | ~$0.268 | 4x standard |
+| NB2 (3.1 Flash) | 1K | $0.067 | $0.045 at 512 |
+| NB2 (3.1 Flash) | 2K | $0.101 | Default |
+| NB2 (3.1 Flash) | 4K | $0.151 | |
 | NB (2.5 Flash) | 1K | ~$0.039 | Previous gen, budget option |
 | Batch API | Any | 50% discount | Asynchronous, higher latency |
 
-Pricing is approximate and based on ~1,290 output tokens per image.
+Check the pricing page before large batches.
 
 ## Image Output Specs
 

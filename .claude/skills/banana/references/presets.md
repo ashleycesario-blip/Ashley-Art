@@ -4,7 +4,12 @@
 
 ## Preset Schema
 
-Each preset is stored as `~/.banana/presets/NAME.json`:
+Each preset is a JSON file in one of two folders:
+- `presets/NAME.json` in this skill: shared, committed with the repo. New presets go here. Commit them,
+  or a cloud session loses them when it ends.
+- `~/.banana/presets/NAME.json`: personal, on one machine only (`create --personal`).
+
+If both have the same name, the one in the skill is used. `prf-studio` is included.
 
 ```json
 {
@@ -63,6 +68,9 @@ presets.py show tech-saas
 
 # Create interactively (Claude fills in details from conversation)
 presets.py create NAME --colors "#hex,#hex" --style "..." --mood "..."
+
+# Replace an existing one
+presets.py create NAME --force --style "..."
 
 # Delete
 presets.py delete NAME --confirm

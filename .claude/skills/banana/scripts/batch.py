@@ -2,7 +2,7 @@
 """Banana Claude -- CSV Batch Workflow
 
 Parse a CSV file of image generation requests and output a structured plan.
-Claude then executes each row via MCP.
+Claude then runs generate.py for each row.
 
 Usage:
     batch.py --csv path/to/file.csv
@@ -25,10 +25,10 @@ from pathlib import Path
 
 # Inline pricing for estimates
 PRICING = {
-    "gemini-3.1-flash-image-preview": {"512": 0.020, "1K": 0.039, "2K": 0.078, "4K": 0.156},
-    "gemini-2.5-flash-image": {"512": 0.020, "1K": 0.039},
+    "gemini-3.1-flash-image": {"512": 0.045, "1K": 0.067, "2K": 0.101, "4K": 0.151},
+    "gemini-2.5-flash-image": {"1K": 0.039},
 }
-DEFAULT_MODEL = "gemini-3.1-flash-image-preview"
+DEFAULT_MODEL = "gemini-3.1-flash-image"
 DEFAULT_RESOLUTION = "1K"
 DEFAULT_RATIO = "1:1"
 

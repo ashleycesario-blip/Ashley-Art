@@ -1,0 +1,11 @@
+{
+  "name": "prf-studio",
+  "description": "PRF Studio & Design, Miami interiors: natural light, stone, plaster and tropical green",
+  "colors": ["#12120E", "#4D3926", "#7F5536", "#BD874D", "#C9B7A1", "#E2DBCF", "#415936"],
+  "style": "photorealistic editorial interior photography of warm, sculptural Miami spaces; travertine, veined marble, green onyx, limewashed plaster, dark walnut and aged brass; arches and curved, low upholstery; palm, monstera and orchids; one strong focal piece with calm space around it; natural color, slightly warm white balance, gentle contrast, true blacks with only a slight lift; never heavily filtered, oversaturated or HDR-looking",
+  "typography": "",
+  "lighting": "low, warm directional sun casting palm-frond and window shadows across plaster and stone; in evening scenes, small pools of warm lamplight or backlit onyx against deep shadow",
+  "mood": "moody, quiet, collected, a little witty",
+  "default_ratio": "4:5",
+  "default_resolution": "2K"
+}
