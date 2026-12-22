@@ -3,10 +3,15 @@
 
 Manage reusable brand and style presets for consistent image generation.
 
+Presets live in two folders:
+    presets/ inside this skill   shared, committed with the repo (default)
+    ~/.banana/presets            personal, on this machine only (--personal)
+If both have a preset with the same name, the one in the skill is used.
+
 Usage:
     presets.py list
     presets.py show NAME
-    presets.py create NAME --colors "#hex,#hex" --style "..." [options]
+    presets.py create NAME --colors "#hex,#hex" --style "..." [--personal] [--force]
     presets.py delete NAME --confirm
 """
 
@@ -16,12 +21,9 @@ import re
 import sys
 from pathlib import Path
 
-PRESETS_DIR = Path.home() / ".banana" / "presets"
-
-
-def _ensure_dir():
-    """Ensure presets directory exists."""
-    PRESETS_DIR.mkdir(parents=True, exist_ok=True)
+REPO_PRESETS_DIR = Path(__file__).resolve().parent.parent / "presets"
+PERSONAL_PRESETS_DIR = Path.home() / ".banana" / "presets"
+SEARCH_DIRS = (REPO_PRESETS_DIR, PERSONAL_PRESETS_DIR)  # First match wins
 
 
 def _sanitize_name(name):
@@ -34,16 +36,20 @@ def _sanitize_name(name):
     return safe
 
 
-def _preset_path(name):
-    """Get path for a preset file."""
-    safe_name = _sanitize_name(name)
-    return PRESETS_DIR / f"{safe_name}.json"
+def _find_preset(name):
+    """Return the path of an existing preset, or None."""
+    filename = f"{_sanitize_name(name)}.json"
+    for folder in SEARCH_DIRS:
+        path = folder / filename
+        if path.exists():
+            return path
+    return None
 
 
 def _load_preset(name):
     """Load a preset by name."""
-    path = _preset_path(name)
-    if not path.exists():
+    path = _find_preset(name)
+    if path is None:
         print(f"Error: Preset '{name}' not found.", file=sys.stderr)
         sys.exit(1)
     with open(path, "r") as f:
@@ -52,8 +58,11 @@ def _load_preset(name):
 
 def cmd_list(args):
     """List available presets."""
-    _ensure_dir()
-    presets = sorted(PRESETS_DIR.glob("*.json"))
+    found = {}
+    for folder in SEARCH_DIRS:
+        for p in folder.glob("*.json"):
+            found.setdefault(p.name, p)
+    presets = [found[name] for name in sorted(found)]
     if not presets:
         print("No presets found. Create one with: presets.py create NAME --style \"...\"")
         return
@@ -76,11 +85,14 @@ def cmd_show(args):
 
 def cmd_create(args):
     """Create a new preset."""
-    _ensure_dir()
-    path = _preset_path(args.name)
-    if path.exists():
-        print(f"Error: Preset '{args.name}' already exists. Use a different name.", file=sys.stderr)
+    folder = PERSONAL_PRESETS_DIR if args.personal else REPO_PRESETS_DIR
+    path = folder / f"{_sanitize_name(args.name)}.json"
+    existing = _find_preset(args.name)
+    if existing and not args.force:
+        print(f"Error: Preset '{args.name}' already exists at {existing}. "
+              "Use a different name, or --force to overwrite.", file=sys.stderr)
         sys.exit(1)
+    folder.mkdir(parents=True, exist_ok=True)
 
     colors = [c.strip() for c in args.colors.split(",")] if args.colors else []
 
@@ -100,6 +112,8 @@ def cmd_create(args):
         json.dump(preset, f, indent=2)
 
     print(f"Preset '{args.name}' created at {path}")
+    if not args.personal:
+        print("Commit this file to keep it for later sessions.")
     print(json.dumps(preset, indent=2))
 
 
@@ -108,12 +122,12 @@ def cmd_delete(args):
     if not args.confirm:
         print("Error: Pass --confirm to delete the preset.", file=sys.stderr)
         sys.exit(1)
-    path = _preset_path(args.name)
-    if not path.exists():
+    path = _find_preset(args.name)
+    if path is None:
         print(f"Error: Preset '{args.name}' not found.", file=sys.stderr)
         sys.exit(1)
     path.unlink()
-    print(f"Preset '{args.name}' deleted.")
+    print(f"Preset '{args.name}' deleted from {path.parent}.")
 
 
 def main():
@@ -139,6 +153,8 @@ def main():
     p_create.add_argument("--ratio", default="16:9", help="Default aspect ratio")
     p_create.add_argument("--resolution", default="2K", help="Default resolution")
     p_create.add_argument("--force", action="store_true", help="Overwrite existing preset")
+    p_create.add_argument("--personal", action="store_true",
+                          help="Save to ~/.banana/presets instead of the skill's presets folder")
 
     # delete
     p_delete = sub.add_parser("delete", help="Delete a preset")

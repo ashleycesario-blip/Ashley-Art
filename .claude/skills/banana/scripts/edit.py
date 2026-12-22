@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Banana Claude -- Direct API Fallback: Image Editing
 
-Edit images via Gemini REST API when MCP is unavailable.
+Edit images via Gemini REST API.
 Uses only Python stdlib (no pip dependencies).
 
 Usage:
@@ -19,7 +19,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-DEFAULT_MODEL = "gemini-3.1-flash-image-preview"
+DEFAULT_MODEL = "gemini-3.1-flash-image"
 OUTPUT_DIR = Path.home() / "Documents" / "nanobanana_generated"
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 

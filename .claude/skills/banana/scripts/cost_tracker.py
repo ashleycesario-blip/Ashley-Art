@@ -19,16 +19,15 @@ from pathlib import Path
 
 LEDGER_PATH = Path.home() / ".banana" / "costs.json"
 
-# Cost per image in USD (approximate, based on ~1,290 output tokens)
+# Cost per image in USD (from https://ai.google.dev/gemini-api/docs/pricing)
 PRICING = {
-    "gemini-3.1-flash-image-preview": {
-        "512": 0.020,
-        "1K": 0.039,
-        "2K": 0.078,
-        "4K": 0.156,
+    "gemini-3.1-flash-image": {
+        "512": 0.045,
+        "1K": 0.067,
+        "2K": 0.101,
+        "4K": 0.151,
     },
     "gemini-2.5-flash-image": {
-        "512": 0.020,
         "1K": 0.039,
     },
 }
@@ -63,7 +62,7 @@ def _lookup_cost(model, resolution, batch=False):
                 break
     if not model_pricing:
         print(f"Warning: Unknown model '{model}', using 3.1 Flash pricing", file=sys.stderr)
-        model_pricing = PRICING["gemini-3.1-flash-image-preview"]
+        model_pricing = PRICING["gemini-3.1-flash-image"]
 
     valid_resolutions = {"512", "1K", "2K", "4K"}
     if resolution not in valid_resolutions:

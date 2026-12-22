@@ -6,28 +6,20 @@
 
 | Model | Resolution | Cost/Image | Notes |
 |-------|-----------|-----------|-------|
-| 3.1 Flash | 512 | $0.020 | Quick drafts |
-| 3.1 Flash | 1K | $0.039 | Standard (default) |
-| 3.1 Flash | 2K | $0.078 | Quality assets |
-| 3.1 Flash | 4K | $0.156 | Print/hero images |
-| 2.5 Flash | 512 | $0.020 | Draft fallback |
-| 2.5 Flash | 1K | $0.039 | Standard fallback |
-| Batch API | Any | 50% of above | Asynchronous, higher latency |
+| 3.1 Flash | 512 | $0.045 | Quick drafts |
+| 3.1 Flash | 1K | $0.067 | Standard |
+| 3.1 Flash | 2K | $0.101 | Default |
+| 3.1 Flash | 4K | $0.151 | Print/hero images |
+| 2.5 Flash | 1K | $0.039 | Shuts down March 15, 2027 |
+| Batch API | Any | ~50% of above | Asynchronous, higher latency |
 
-Pricing is approximate, based on ~1,290 output tokens per image.
-Research suggests actual costs may be ~$0.067/img. Verify at https://ai.google.dev/gemini-api/docs/pricing
-
-## Free Tier Limits
-
-- ~10 requests per minute (RPM)
-- ~500 requests per day (RPD)
-- Per Google Cloud project, resets midnight Pacific
+From https://ai.google.dev/gemini-api/docs/pricing. There is no free tier for these models.
 
 ## Cost Tracker Commands
 
 ```bash
 # Log a generation
-cost_tracker.py log --model gemini-3.1-flash-image-preview --resolution 1K --prompt "coffee shop hero"
+cost_tracker.py log --model gemini-3.1-flash-image --resolution 1K --prompt "coffee shop hero"
 
 # View summary (total + last 7 days)
 cost_tracker.py summary
@@ -36,7 +28,7 @@ cost_tracker.py summary
 cost_tracker.py today
 
 # Estimate before batch
-cost_tracker.py estimate --model gemini-3.1-flash-image-preview --resolution 1K --count 10
+cost_tracker.py estimate --model gemini-3.1-flash-image --resolution 1K --count 10
 
 # Reset ledger
 cost_tracker.py reset --confirm
